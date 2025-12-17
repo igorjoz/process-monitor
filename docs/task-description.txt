@@ -1,0 +1,21 @@
+Progam powinien wywietlac liste procesow w systemie i zapewniac prostą interakcje z nimi (zmiana proiryteru, zabicie itd). 
+
+Wymagania:
+
+Lista procesów
+    lista (odswieżanie na zyczenie+automatyczne co konfigurowalny czas+zatrzymywanie odswieżania)
+    lista procesów powinna wspierać sortowanie i filtrowanie procesów
+    Dla wybranego na liście procesu (mozna sledzic wiele procesow jednoczesnie) użytkownik powinien miec możliwosc wlaczenia/wyłączenia sledzenia. 
+w sekcji szczegóły (układ master/detail tj. lista + sekcja detale dla podswietlonego) powinny być pokazywane szczegóły (wartości skalarne i listy (np.: watki, moduly)  implementacja (scenariusza master/detail)
+powinna być dostępna możliwość zmiany priorytetu,/zabicia
+tooltip powinien pokazywac czy jest sledzony (od ktorej)
+Lista sledzonych zadań
+W oddzielnym oknie powinna byc lista sledzonych procesow + informacje (ile pamieci proces zajmowal (czas probkowania ustalany globalnie), o ktorej rozpoczęto śledzenie, o ktorej zakonczono/proces terminowal)
+
+w tooltipie dla zadań powinien byc pokazywany czas od rozpoczęcia śledzenia zadania (najlepiej gdyby sie aktualizował, ale dla uproszczenia może to być czas ww momencie wyświetlenia tooltipa)
+Zadania powinny być obsługiwane asynchronicznie/w oddzielnym watku/tasku
+Proszę sprobowac odizolowac prezentację od logiki np. przez zaimplementowanie MVVM (na piechote lub przez użycie frameworku)
+
+Do realizacji monotorowania pamięci prosze wykorzystac taski. Z uwagi na to ze monitorowanie moze rozpoczac sie o roznym czasie preferowane uzycie oddzielnych taskow dla poszczegolnych procesow (hint mozna skorzystac z idei async timera w formie tasku - prezentowanego na wykladzie)
+
+Dodatkowo nalezy pokazac koncepcje UserControl, Command 

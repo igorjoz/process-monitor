@@ -4,9 +4,162 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:process_monitor"
+        xmlns:views="clr-namespace:process_monitor.Views"
+        xmlns:converters="clr-namespace:process_monitor.Converters"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:diag="clr-namespace:System.Diagnostics;assembly=System.Diagnostics.Process"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-
+        Title="Process Monitor - Monitor procesów" Height="700" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <!-- Konwertery -->
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:BoolToTextConverter x:Key="BoolToTextConverter"/>
+        <converters:BoolToBackgroundConverter x:Key="BoolToBackgroundConverter"/>
+        
+        <!-- Styl dla wiersza z tooltipem -->
+        <Style TargetType="DataGridRow" x:Key="ProcessRowStyle">
+            <Setter Property="ToolTip">
+                <Setter.Value>
+                    <ToolTip>
+                        <TextBlock Text="{Binding TooltipText}"/>
+                    </ToolTip>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTracked}" Value="True">
+                    <Setter Property="Background" Value="#E8F5E9"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Pasek narzędzi -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <!-- Odświeżanie -->
+            <GroupBox Header="Odświeżanie" Padding="5">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Odśwież" Command="{Binding RefreshCommand}" Padding="10,5" Margin="0,0,5,0"/>
+                    <Button Content="▶ Auto" Command="{Binding StartAutoRefreshCommand}" Padding="10,5" Margin="0,0,5,0"
+                            ToolTip="Rozpocznij automatyczne odświeżanie"/>
+                    <Button Content="■ Stop" Command="{Binding StopAutoRefreshCommand}" Padding="10,5" Margin="0,0,5,0"
+                            ToolTip="Zatrzymaj automatyczne odświeżanie"/>
+                    <TextBlock Text="Interwał (s):" VerticalAlignment="Center" Margin="10,0,5,0"/>
+                    <TextBox Text="{Binding RefreshIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" 
+                             Width="40" VerticalAlignment="Center"/>
+                </StackPanel>
+            </GroupBox>
+            
+            <!-- Śledzenie -->
+            <GroupBox Header="Śledzenie" Padding="5" Margin="10,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Włącz/Wyłącz śledzenie" Command="{Binding ToggleTrackingCommand}" 
+                            Padding="10,5" Margin="0,0,5,0"/>
+                    <Button Content="📊 Pokaż śledzone" Command="{Binding OpenTrackedWindowCommand}" 
+                            Padding="10,5" ToolTip="Otwórz okno śledzonych procesów"/>
+                    <TextBlock Text="Próbkowanie (ms):" VerticalAlignment="Center" Margin="10,0,5,0"/>
+                    <TextBox Text="{Binding SamplingIntervalMs, UpdateSourceTrigger=PropertyChanged}" 
+                             Width="50" VerticalAlignment="Center"/>
+                </StackPanel>
+            </GroupBox>
+            
+            <!-- Akcje na procesie -->
+            <GroupBox Header="Akcje" Padding="5" Margin="10,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Priorytet:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <ComboBox x:Name="PriorityCombo" ItemsSource="{Binding PriorityClasses}" Width="120" 
+                              SelectedItem="{Binding SelectedPriority, Mode=TwoWay}"
+                              IsEnabled="{Binding CanManageProcess}"/>
+                    <Button Content="Zmień priorytet" Margin="5,0,0,0" Padding="10,5"
+                            Command="{Binding ChangePriorityCommand}"/>
+                    <Button Content="🗙 Zabij proces" Command="{Binding KillProcessCommand}" 
+                            Padding="10,5" Margin="10,0,0,0" Foreground="Red"/>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+        
+        <!-- Filtrowanie -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Filtruj procesy:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" 
+                     Width="300" Padding="5"/>
+            <TextBlock Text="{Binding ProcessesView.Count, StringFormat='Wyświetlono: {0} procesów'}" 
+                       VerticalAlignment="Center" Margin="20,0,0,0" FontStyle="Italic"/>
+            <TextBlock VerticalAlignment="Center" Margin="20,0,0,0">
+                <Run Text="Status auto-odświeżania: "/>
+                <Run Text="{Binding IsAutoRefreshEnabled, Converter={StaticResource BoolToTextConverter}, Mode=OneWay}" 
+                     FontWeight="Bold"/>
+            </TextBlock>
+        </StackPanel>
+        
+        <!-- Master/Detail Layout -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Lista procesów (Master) -->
+            <DataGrid Grid.Column="0" 
+                      ItemsSource="{Binding ProcessesView}"
+                      SelectedItem="{Binding SelectedProcess}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      GridLinesVisibility="Horizontal"
+                      AlternatingRowBackground="#F5F5F5"
+                      RowStyle="{StaticResource ProcessRowStyle}"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="PID" Binding="{Binding Id}" Width="60" SortDirection="Ascending"/>
+                    <DataGridTextColumn Header="Nazwa" Binding="{Binding Name}" Width="150"/>
+                    <DataGridTextColumn Header="Pamięć" Binding="{Binding WorkingSetFormatted}" Width="90"/>
+                    <DataGridTextColumn Header="Wątki" Binding="{Binding ThreadCount}" Width="60"/>
+                    <DataGridTextColumn Header="Uchwyty" Binding="{Binding HandleCount}" Width="70"/>
+                    <DataGridTextColumn Header="Priorytet" Binding="{Binding Priority}" Width="100"/>
+                    <DataGridTemplateColumn Header="Śledzony" Width="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding IsTracked, Converter={StaticResource BoolToTextConverter}}"
+                                           Foreground="{Binding IsTracked, Converter={StaticResource BoolToBackgroundConverter}}"
+                                           FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Start" Binding="{Binding StartTime, StringFormat={}{0:HH:mm:ss}}" Width="80"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            
+            <!-- Separator -->
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#CCC"/>
+            
+            <!-- Szczegóły procesu (Detail) - UserControl -->
+            <views:ProcessDetailsControl Grid.Column="2" Process="{Binding SelectedProcessDetails}" Margin="5,0,0,0"/>
+        </Grid>
+        
+        <!-- Pasek statusu -->
+        <StatusBar Grid.Row="3" Margin="0,10,0,0">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <ProgressBar Width="100" Height="15" IsIndeterminate="{Binding IsLoading}"
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>

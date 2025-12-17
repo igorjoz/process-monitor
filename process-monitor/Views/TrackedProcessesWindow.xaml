@@ -1,0 +1,93 @@
+<Window x:Class="process_monitor.Views.TrackedProcessesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:process_monitor.Views"
+        mc:Ignorable="d"
+        Title="Śledzone procesy" Height="500" Width="900"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <!-- Styl dla wiersza DataGrid z tooltipem -->
+        <Style TargetType="DataGridRow">
+            <Setter Property="ToolTip">
+                <Setter.Value>
+                    <ToolTip>
+                        <StackPanel>
+                            <TextBlock Text="{Binding TooltipText}" />
+                        </StackPanel>
+                    </ToolTip>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                    <Setter Property="Background" Value="#FFEEEE"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="200"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Nagłówek -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Śledzone procesy" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+            <Button Content="Wyczyść zakończone" Command="{Binding ClearInactiveCommand}" 
+                    Margin="20,0,0,0" Padding="10,5"/>
+            <Button Content="Zatrzymaj śledzenie" Command="{Binding StopTrackingCommand}" 
+                    Margin="10,0,0,0" Padding="10,5"/>
+        </StackPanel>
+        
+        <!-- Lista śledzonych procesów -->
+        <DataGrid Grid.Row="1" 
+                  ItemsSource="{Binding TrackedProcesses}"
+                  SelectedItem="{Binding SelectedTrackedProcess}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  GridLinesVisibility="Horizontal"
+                  AlternatingRowBackground="#F5F5F5">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="60"/>
+                <DataGridTextColumn Header="Nazwa procesu" Binding="{Binding ProcessName}" Width="150"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80"/>
+                <DataGridTextColumn Header="Rozpoczęto" Binding="{Binding StartTime, StringFormat={}{0:HH:mm:ss}}" Width="80"/>
+                <DataGridTextColumn Header="Zakończono" Binding="{Binding EndTime, StringFormat={}{0:HH:mm:ss}}" Width="80"/>
+                <DataGridTextColumn Header="Czas śledzenia" Binding="{Binding TrackingDuration, StringFormat={}{0:hh\\:mm\\:ss}}" Width="100"/>
+                <DataGridTextColumn Header="Aktualna pamięć" Binding="{Binding CurrentWorkingSetFormatted}" Width="100"/>
+                <DataGridTextColumn Header="Min pamięć" Binding="{Binding MinWorkingSetFormatted}" Width="90"/>
+                <DataGridTextColumn Header="Max pamięć" Binding="{Binding MaxWorkingSetFormatted}" Width="90"/>
+                <DataGridTextColumn Header="Śr. pamięć" Binding="{Binding AvgWorkingSetFormatted}" Width="90"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        <!-- Separator -->
+        <TextBlock Grid.Row="2" Text="Historia próbek pamięci" FontWeight="SemiBold" Margin="0,10,0,5"/>
+        
+        <!-- Historia próbek pamięci dla wybranego procesu -->
+        <DataGrid Grid.Row="3" 
+                  ItemsSource="{Binding SelectedTrackedProcess.MemorySamples}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  GridLinesVisibility="Horizontal"
+                  AlternatingRowBackground="#F5F5F5">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Czas" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" Width="120"/>
+                <DataGridTextColumn Header="Pamięć robocza" Binding="{Binding WorkingSetFormatted}" Width="150"/>
+                <DataGridTextColumn Header="Pamięć prywatna" Binding="{Binding PrivateMemoryFormatted}" Width="150"/>
+                <DataGridTextColumn Header="Pamięć robocza (bajty)" Binding="{Binding WorkingSet64, StringFormat={}{0:N0}}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>
