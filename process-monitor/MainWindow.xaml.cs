@@ -4,8 +4,8 @@ using process_monitor.ViewModels;
 namespace process_monitor
 {
     /// <summary>
-    /// Główne okno aplikacji Process Monitor
-    /// Implementacja wzorca MVVM - code-behind ograniczony do minimum
+    /// Main application window for Process Monitor
+    /// MVVM pattern implementation - code-behind kept to a minimum
     /// </summary>
     public partial class MainWindow : Window
     {

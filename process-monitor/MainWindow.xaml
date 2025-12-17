@@ -13,13 +13,13 @@
         WindowStartupLocation="CenterScreen">
     
     <Window.Resources>
-        <!-- Konwertery -->
+        <!-- Converters -->
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <converters:BoolToTextConverter x:Key="BoolToTextConverter"/>
         <converters:BoolToBackgroundConverter x:Key="BoolToBackgroundConverter"/>
         
-        <!-- Styl dla wiersza z tooltipem -->
+        <!-- Row style with tooltip -->
         <Style TargetType="DataGridRow" x:Key="ProcessRowStyle">
             <Setter Property="ToolTip">
                 <Setter.Value>
@@ -44,9 +44,9 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
-        <!-- Pasek narzędzi -->
+        <!-- Toolbar -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-            <!-- Odświeżanie -->
+            <!-- Refresh -->
             <GroupBox Header="Odświeżanie" Padding="5">
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Odśwież" Command="{Binding RefreshCommand}" Padding="10,5" Margin="0,0,5,0"/>
@@ -60,7 +60,7 @@
                 </StackPanel>
             </GroupBox>
             
-            <!-- Śledzenie -->
+            <!-- Tracking -->
             <GroupBox Header="Śledzenie" Padding="5" Margin="10,0,0,0">
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Włącz/Wyłącz śledzenie" Command="{Binding ToggleTrackingCommand}" 
@@ -73,7 +73,7 @@
                 </StackPanel>
             </GroupBox>
             
-            <!-- Akcje na procesie -->
+            <!-- Process actions -->
             <GroupBox Header="Akcje" Padding="5" Margin="10,0,0,0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Priorytet:" VerticalAlignment="Center" Margin="0,0,5,0"/>
@@ -88,7 +88,7 @@
             </GroupBox>
         </StackPanel>
         
-        <!-- Filtrowanie -->
+        <!-- Filtering -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
             <TextBlock Text="Filtruj procesy:" VerticalAlignment="Center" Margin="0,0,10,0"/>
             <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" 
@@ -102,7 +102,7 @@
             </TextBlock>
         </StackPanel>
         
-        <!-- Master/Detail Layout -->
+        <!-- Master/Detail layout -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*"/>
@@ -110,7 +110,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
-            <!-- Lista procesów (Master) -->
+            <!-- Process list (Master) -->
             <DataGrid Grid.Column="0" 
                       ItemsSource="{Binding ProcessesView}"
                       SelectedItem="{Binding SelectedProcess}"
@@ -147,11 +147,11 @@
             <!-- Separator -->
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#CCC"/>
             
-            <!-- Szczegóły procesu (Detail) - UserControl -->
+            <!-- Process details (Detail) - UserControl -->
             <views:ProcessDetailsControl Grid.Column="2" Process="{Binding SelectedProcessDetails}" Margin="5,0,0,0"/>
         </Grid>
         
-        <!-- Pasek statusu -->
+        <!-- Status bar -->
         <StatusBar Grid.Row="3" Margin="0,10,0,0">
             <StatusBarItem>
                 <TextBlock Text="{Binding StatusMessage}"/>

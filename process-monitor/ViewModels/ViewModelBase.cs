@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace process_monitor.ViewModels
 {
     /// <summary>
-    /// Bazowa klasa dla wszystkich ViewModeli implementująca INotifyPropertyChanged
+    /// Base class for all ViewModels implementing INotifyPropertyChanged
     /// </summary>
     public abstract class ViewModelBase : INotifyPropertyChanged
     {

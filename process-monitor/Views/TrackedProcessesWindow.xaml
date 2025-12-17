@@ -9,7 +9,7 @@
         WindowStartupLocation="CenterScreen">
     
     <Window.Resources>
-        <!-- Styl dla wiersza DataGrid z tooltipem -->
+        <!-- DataGridRow style with tooltip -->
         <Style TargetType="DataGridRow">
             <Setter Property="ToolTip">
                 <Setter.Value>
@@ -36,7 +36,7 @@
             <RowDefinition Height="200"/>
         </Grid.RowDefinitions>
         
-        <!-- Nagłówek -->
+        <!-- Header -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
             <TextBlock Text="Śledzone procesy" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
             <Button Content="Wyczyść zakończone" Command="{Binding ClearInactiveCommand}" 
@@ -45,7 +45,7 @@
                     Margin="10,0,0,0" Padding="10,5"/>
         </StackPanel>
         
-        <!-- Lista śledzonych procesów -->
+        <!-- Tracked processes list -->
         <DataGrid Grid.Row="1" 
                   ItemsSource="{Binding TrackedProcesses}"
                   SelectedItem="{Binding SelectedTrackedProcess}"
@@ -73,7 +73,7 @@
         <!-- Separator -->
         <TextBlock Grid.Row="2" Text="Historia próbek pamięci" FontWeight="SemiBold" Margin="0,10,0,5"/>
         
-        <!-- Historia próbek pamięci dla wybranego procesu -->
+        <!-- Memory sample history for the selected process -->
         <DataGrid Grid.Row="3" 
                   ItemsSource="{Binding SelectedTrackedProcess.MemorySamples}"
                   AutoGenerateColumns="False"

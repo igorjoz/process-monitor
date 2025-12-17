@@ -5,7 +5,7 @@ using process_monitor.ViewModels;
 namespace process_monitor.Views
 {
     /// <summary>
-    /// Okno wyświetlające listę śledzonych procesów z informacjami o pamięci
+    /// Window displaying the list of tracked processes with memory information
     /// </summary>
     public partial class TrackedProcessesWindow : Window
     {

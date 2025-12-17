@@ -7,7 +7,7 @@ using process_monitor.Services;
 namespace process_monitor.ViewModels
 {
     /// <summary>
-    /// ViewModel dla okna śledzonych procesów
+    /// ViewModel for the tracked processes window
     /// </summary>
     public class TrackedProcessesViewModel : ViewModelBase
     {

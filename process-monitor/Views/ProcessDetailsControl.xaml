@@ -10,7 +10,7 @@
              x:Name="Root">
     
     <UserControl.Resources>
-        <!-- Konwertery -->
+        <!-- Converters -->
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <converters:BoolToTextConverter x:Key="BoolToTextConverter"/>
@@ -28,19 +28,19 @@
     <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="15" Background="White">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <!-- Nagłówek -->
+                <!-- Header -->
                 <TextBlock Text="Szczegóły procesu" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
                 
-                <!-- Komunikat gdy brak wybranego procesu -->
+                <!-- Message shown when no process is selected -->
                 <TextBlock x:Name="NoSelectionText" 
                            Text="Wybierz proces z listy, aby zobaczyć szczegóły" 
                            Visibility="{Binding Process, ElementName=Root, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}"
                            Foreground="Gray" FontStyle="Italic"/>
                 
-                <!-- Szczegóły procesu -->
+                <!-- Process details -->
                 <StackPanel Visibility="{Binding Process, ElementName=Root, Converter={StaticResource NullToVisibilityConverter}}">
                     
-                    <!-- Podstawowe informacje -->
+                    <!-- Basic information -->
                     <GroupBox Header="Informacje podstawowe" Margin="0,0,0,10">
                         <Grid Margin="10">
                             <Grid.ColumnDefinitions>
@@ -92,7 +92,7 @@
                         </Grid>
                     </GroupBox>
                     
-                    <!-- Wątki -->
+                    <!-- Threads -->
                     <GroupBox Header="{Binding ThreadsHeader, ElementName=Root}" Margin="0,0,0,10">
                         <DataGrid ItemsSource="{Binding Process.Threads, ElementName=Root}" 
                                   AutoGenerateColumns="False" 
@@ -111,7 +111,7 @@
                         </DataGrid>
                     </GroupBox>
                     
-                    <!-- Moduły -->
+                    <!-- Modules -->
                     <GroupBox Header="{Binding ModulesHeader, ElementName=Root}" Margin="0,0,0,10">
                         <DataGrid ItemsSource="{Binding Process.Modules, ElementName=Root}" 
                                   AutoGenerateColumns="False" 

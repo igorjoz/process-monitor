@@ -4,7 +4,7 @@ using System.Windows.Input;
 namespace process_monitor.Commands
 {
     /// <summary>
-    /// Implementacja ICommand dla wzorca MVVM
+    /// ICommand implementation for the MVVM pattern
     /// </summary>
     public class RelayCommand : ICommand
     {
@@ -45,7 +45,7 @@ namespace process_monitor.Commands
     }
 
     /// <summary>
-    /// Generyczna wersja RelayCommand z typowanym parametrem
+    /// Generic RelayCommand with a typed parameter
     /// </summary>
     public class RelayCommand<T> : ICommand
     {
@@ -81,7 +81,7 @@ namespace process_monitor.Commands
     }
 
     /// <summary>
-    /// Asynchroniczna wersja RelayCommand
+    /// Asynchronous RelayCommand
     /// </summary>
     public class AsyncRelayCommand : ICommand
     {

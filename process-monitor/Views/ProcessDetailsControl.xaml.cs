@@ -7,8 +7,8 @@ using process_monitor.Models;
 namespace process_monitor.Views
 {
     /// <summary>
-    /// UserControl do wyświetlania szczegółów procesu (wzorzec master/detail)
-    /// Demonstracja koncepcji UserControl
+    /// UserControl for displaying process details (master/detail pattern)
+    /// Demonstrates the UserControl concept
     /// </summary>
     public partial class ProcessDetailsControl : UserControl, INotifyPropertyChanged
     {
@@ -20,7 +20,7 @@ namespace process_monitor.Views
         }
 
         /// <summary>
-        /// DependencyProperty dla bindowania procesu
+        /// DependencyProperty for binding the process
         /// </summary>
         public static readonly DependencyProperty ProcessProperty =
             DependencyProperty.Register(

@@ -15,8 +15,8 @@ using process_monitor.Services;
 namespace process_monitor.ViewModels
 {
     /// <summary>
-    /// Główny ViewModel dla okna głównego aplikacji
-    /// Implementacja wzorca MVVM
+    /// Main ViewModel for the application's main window
+    /// MVVM pattern implementation
     /// </summary>
     public class MainViewModel : ViewModelBase, IDisposable
     {
@@ -45,7 +45,7 @@ namespace process_monitor.ViewModels
             _processesView = CollectionViewSource.GetDefaultView(_processes);
             _processesView.Filter = FilterProcess;
 
-            // Inicjalizacja komend
+            // Initialize commands
             RefreshCommand = new AsyncRelayCommand(RefreshProcessesAsync);
             StartAutoRefreshCommand = new RelayCommand(StartAutoRefresh, () => !IsAutoRefreshEnabled);
             StopAutoRefreshCommand = new RelayCommand(StopAutoRefresh, () => IsAutoRefreshEnabled);
@@ -54,7 +54,7 @@ namespace process_monitor.ViewModels
             KillProcessCommand = new RelayCommand(KillProcess, () => SelectedProcess != null);
             OpenTrackedWindowCommand = new RelayCommand(OpenTrackedWindow);
 
-            // Początkowe odświeżenie
+            // Initial refresh
             _ = RefreshProcessesAsync(null);
         }
 
@@ -171,7 +171,7 @@ namespace process_monitor.ViewModels
         #region Methods
 
         /// <summary>
-        /// Odświeża listę procesów asynchronicznie
+        /// Refreshes the process list asynchronously
         /// </summary>
         private async Task RefreshProcessesAsync(object? parameter)
         {
@@ -184,7 +184,7 @@ namespace process_monitor.ViewModels
 
                 await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    // Zachowaj informacje o śledzeniu
+                    // Preserve tracking info
                     var trackedIds = _processes.Where(p => p.IsTracked)
                         .ToDictionary(p => p.Id, p => p.TrackingStartTime);
 
@@ -197,7 +197,7 @@ namespace process_monitor.ViewModels
                             process.TrackingStartTime = startTime;
                         }
                         
-                        // Sprawdź czy jest aktywnie śledzony przez serwis
+                        // Check whether it is actively tracked by the service
                         if (_trackingService.IsTracking(process.Id))
                         {
                             process.IsTracked = true;
@@ -225,7 +225,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Ładuje szczegóły wybranego procesu
+        /// Loads details for the selected process
         /// </summary>
         private async void LoadProcessDetailsAsync(ProcessInfoModel? process)
         {
@@ -254,7 +254,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Uruchamia automatyczne odświeżanie
+        /// Starts auto-refresh
         /// </summary>
         private void StartAutoRefresh()
         {
@@ -267,7 +267,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Zatrzymuje automatyczne odświeżanie
+        /// Stops auto-refresh
         /// </summary>
         private void StopAutoRefresh()
         {
@@ -278,7 +278,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Pętla automatycznego odświeżania z wykorzystaniem async/await
+        /// Auto-refresh loop using async/await
         /// </summary>
         private async Task AutoRefreshLoopAsync(CancellationToken cancellationToken)
         {
@@ -300,7 +300,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Włącza/wyłącza śledzenie wybranego procesu
+        /// Toggles tracking for the selected process
         /// </summary>
         private async Task ToggleTrackingAsync(object? parameter)
         {
@@ -335,7 +335,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Zmienia priorytet procesu
+        /// Changes the process priority
         /// </summary>
         private void ChangePriority()
         {
@@ -356,7 +356,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Zabija wybrany proces
+        /// Kills the selected process
         /// </summary>
         private void KillProcess()
         {
@@ -370,7 +370,7 @@ namespace process_monitor.ViewModels
 
             if (result != MessageBoxResult.Yes) return;
 
-            // Najpierw zatrzymaj śledzenie jeśli jest aktywne
+            // Stop tracking first if it is active
             if (_trackingService.IsTracking(SelectedProcess.Id))
             {
                 _ = _trackingService.StopTrackingAsync(SelectedProcess.Id);
@@ -390,7 +390,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Otwiera okno śledzonych procesów
+        /// Opens the tracked processes window
         /// </summary>
         private void OpenTrackedWindow()
         {
@@ -399,7 +399,7 @@ namespace process_monitor.ViewModels
         }
 
         /// <summary>
-        /// Filtruje procesy według tekstu filtru
+        /// Filters processes by filter text
         /// </summary>
         private bool FilterProcess(object item)
         {

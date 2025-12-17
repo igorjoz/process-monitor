@@ -9,19 +9,19 @@ using process_monitor.Models;
 namespace process_monitor.Services
 {
     /// <summary>
-    /// Serwis do śledzenia procesów z wykorzystaniem asynchronicznych tasków
-    /// Implementacja wzorca async timer dla każdego śledzonego procesu
+    /// Service for tracking processes using asynchronous tasks
+    /// Async timer pattern implementation for each tracked process
     /// </summary>
     public class TrackingService : IDisposable
     {
         private readonly ProcessService _processService;
         private readonly ConcurrentDictionary<int, TrackingTask> _trackingTasks;
         private readonly ObservableCollection<TrackedProcessModel> _trackedProcesses;
-        private int _samplingIntervalMs = 1000; // Domyślny interwał próbkowania: 1 sekunda
+        private int _samplingIntervalMs = 1000; // Default sampling interval: 1 second
         private bool _disposed;
 
         /// <summary>
-        /// Klasa wewnętrzna reprezentująca zadanie śledzenia
+        /// Inner class representing a tracking task
         /// </summary>
         private class TrackingTask
         {
@@ -38,12 +38,12 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Kolekcja śledzonych procesów (bindowalna)
+        /// Collection of tracked processes (bindable)
         /// </summary>
         public ObservableCollection<TrackedProcessModel> TrackedProcesses => _trackedProcesses;
 
         /// <summary>
-        /// Interwał próbkowania w milisekundach
+        /// Sampling interval in milliseconds
         /// </summary>
         public int SamplingIntervalMs
         {
@@ -52,12 +52,12 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Rozpoczyna śledzenie procesu - tworzy oddzielny task dla danego procesu
+        /// Starts tracking a process - creates a dedicated task for that process
         /// </summary>
         public async Task<bool> StartTrackingAsync(int processId, string processName)
         {
             if (_trackingTasks.ContainsKey(processId))
-                return false; // Już śledzony
+                return false; // Already tracked
 
             var trackedProcess = new TrackedProcessModel
             {
@@ -75,27 +75,27 @@ namespace process_monitor.Services
             if (!_trackingTasks.TryAdd(processId, trackingTask))
                 return false;
 
-            // Dodaj do kolekcji na UI thread
+            // Add to the collection on the UI thread
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 _trackedProcesses.Add(trackedProcess);
             });
 
-            // Uruchom asynchroniczny timer w oddzielnym tasku
+            // Start the async timer in a separate task
             trackingTask.Task = Task.Run(() => MonitorProcessAsync(processId, trackingTask.CancellationTokenSource.Token));
 
             return true;
         }
 
         /// <summary>
-        /// Zatrzymuje śledzenie procesu
+        /// Stops tracking a process
         /// </summary>
         public async Task<bool> StopTrackingAsync(int processId)
         {
             if (!_trackingTasks.TryRemove(processId, out var trackingTask))
                 return false;
 
-            // Anuluj task monitorowania
+            // Cancel the monitoring task
             trackingTask.CancellationTokenSource.Cancel();
 
             try
@@ -105,7 +105,7 @@ namespace process_monitor.Services
             }
             catch (OperationCanceledException) { }
 
-            // Zaktualizuj informacje o zakończeniu
+            // Update end information
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 trackingTask.TrackedProcess.EndTime = DateTime.Now;
@@ -117,7 +117,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Sprawdza czy proces jest śledzony
+        /// Checks whether the process is being tracked
         /// </summary>
         public bool IsTracking(int processId)
         {
@@ -125,7 +125,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Pobiera informacje o śledzonym procesie
+        /// Gets information about a tracked process
         /// </summary>
         public TrackedProcessModel? GetTrackedProcess(int processId)
         {
@@ -135,7 +135,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Asynchroniczny timer monitorujący proces - realizacja koncepcji async timer w formie tasku
+        /// Asynchronous timer that monitors a process - async timer concept implemented as a task
         /// </summary>
         private async Task MonitorProcessAsync(int processId, CancellationToken cancellationToken)
         {
@@ -148,7 +148,7 @@ namespace process_monitor.Services
             {
                 try
                 {
-                    // Pobierz dane o pamięci procesu
+                    // Get process memory data
                     var memoryInfo = _processService.GetProcessMemory(processId);
 
                     if (memoryInfo.HasValue)
@@ -160,7 +160,7 @@ namespace process_monitor.Services
                             PrivateMemorySize64 = memoryInfo.Value.privateMemory
                         };
 
-                        // Aktualizuj na UI thread
+                        // Update on the UI thread
                         await Application.Current.Dispatcher.InvokeAsync(() =>
                         {
                             trackedProcess.MemorySamples.Add(sample);
@@ -170,19 +170,19 @@ namespace process_monitor.Services
                     }
                     else
                     {
-                        // Proces zakończył się
+                        // Process has exited
                         await Application.Current.Dispatcher.InvokeAsync(() =>
                         {
                             trackedProcess.IsActive = false;
                             trackedProcess.EndTime = DateTime.Now;
                         });
 
-                        // Usuń z aktywnych zadań
+                        // Remove from active tasks
                         _trackingTasks.TryRemove(processId, out _);
                         break;
                     }
 
-                    // Async delay - realizacja async timera
+                    // Async delay - implements the async timer
                     await Task.Delay(_samplingIntervalMs, cancellationToken);
                 }
                 catch (OperationCanceledException)
@@ -191,14 +191,14 @@ namespace process_monitor.Services
                 }
                 catch (Exception)
                 {
-                    // Kontynuuj monitorowanie mimo błędów
+                    // Continue monitoring despite errors
                     await Task.Delay(_samplingIntervalMs, cancellationToken);
                 }
             }
         }
 
         /// <summary>
-        /// Czyści nieaktywne (zakończone) procesy z listy
+        /// Removes inactive (finished) processes from the list
         /// </summary>
         public void ClearInactiveProcesses()
         {

@@ -6,7 +6,7 @@ using process_monitor.ViewModels;
 namespace process_monitor.Models
 {
     /// <summary>
-    /// Model reprezentujący informacje o wątku procesu
+    /// Model representing process thread information
     /// </summary>
     public class ThreadInfoModel
     {
@@ -18,7 +18,7 @@ namespace process_monitor.Models
     }
 
     /// <summary>
-    /// Model reprezentujący informacje o module procesu
+    /// Model representing process module information
     /// </summary>
     public class ModuleInfoModel
     {
@@ -42,7 +42,7 @@ namespace process_monitor.Models
     }
 
     /// <summary>
-    /// Model reprezentujący informacje o procesie
+    /// Model representing process information
     /// </summary>
     public class ProcessInfoModel : ViewModelBase
     {

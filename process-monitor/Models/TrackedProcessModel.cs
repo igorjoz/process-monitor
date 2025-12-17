@@ -5,7 +5,7 @@ using process_monitor.ViewModels;
 namespace process_monitor.Models
 {
     /// <summary>
-    /// Model reprezentujący próbkę pamięci w czasie
+    /// Model representing a memory sample over time
     /// </summary>
     public class MemorySampleModel
     {
@@ -31,7 +31,7 @@ namespace process_monitor.Models
     }
 
     /// <summary>
-    /// Model reprezentujący śledzony proces z historią pamięci
+    /// Model representing a tracked process with memory history
     /// </summary>
     public class TrackedProcessModel : ViewModelBase
     {

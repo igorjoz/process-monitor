@@ -6,7 +6,7 @@ using System.Windows.Data;
 namespace process_monitor.Converters
 {
     /// <summary>
-    /// Konwerter null na Visibility
+    /// Converts null to Visibility
     /// </summary>
     public class NullToVisibilityConverter : IValueConverter
     {
@@ -14,7 +14,7 @@ namespace process_monitor.Converters
         {
             bool isNull = value == null;
             
-            // Jeśli parameter = "Invert", odwróć logikę
+            // If parameter == "Invert", invert the logic
             if (parameter?.ToString() == "Invert")
                 return isNull ? Visibility.Visible : Visibility.Collapsed;
             
@@ -28,7 +28,7 @@ namespace process_monitor.Converters
     }
 
     /// <summary>
-    /// Konwerter bool na Visibility
+    /// Converts bool to Visibility
     /// </summary>
     public class BoolToVisibilityConverter : IValueConverter
     {
@@ -51,7 +51,7 @@ namespace process_monitor.Converters
     }
 
     /// <summary>
-    /// Konwerter bool na tekst Tak/Nie
+    /// Converts bool to the "Yes/No" text
     /// </summary>
     public class BoolToTextConverter : IValueConverter
     {
@@ -71,7 +71,7 @@ namespace process_monitor.Converters
     }
 
     /// <summary>
-    /// Konwerter bool na kolor tła (dla śledzonych procesów)
+    /// Converts bool to a background color (for tracked processes)
     /// </summary>
     public class BoolToBackgroundConverter : IValueConverter
     {

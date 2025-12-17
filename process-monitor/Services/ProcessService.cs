@@ -7,12 +7,12 @@ using process_monitor.Models;
 namespace process_monitor.Services
 {
     /// <summary>
-    /// Serwis do pobierania informacji o procesach systemowych
+    /// Service for retrieving information about system processes
     /// </summary>
     public class ProcessService
     {
         /// <summary>
-        /// Pobiera listę wszystkich procesów w systemie
+        /// Gets a list of all processes in the system
         /// </summary>
         public List<ProcessInfoModel> GetAllProcesses()
         {
@@ -63,7 +63,7 @@ namespace process_monitor.Services
                 }
                 catch
                 {
-                    // Ignoruj procesy, do których nie mamy dostępu
+                    // Ignore processes we don't have access to
                 }
                 finally
                 {
@@ -75,7 +75,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Pobiera szczegółowe informacje o procesie włącznie z wątkami i modułami
+        /// Gets detailed process information including threads and modules
         /// </summary>
         public ProcessInfoModel? GetProcessDetails(int processId)
         {
@@ -97,7 +97,7 @@ namespace process_monitor.Services
                 try { processInfo.StartTime = process.StartTime; } catch { }
                 try { processInfo.FileName = process.MainModule?.FileName ?? string.Empty; } catch { }
 
-                // Pobierz informacje o wątkach
+                // Get thread information
                 try
                 {
                     foreach (ProcessThread thread in process.Threads)
@@ -126,7 +126,7 @@ namespace process_monitor.Services
                 }
                 catch { }
 
-                // Pobierz informacje o modułach
+                // Get module information
                 try
                 {
                     foreach (ProcessModule module in process.Modules)
@@ -155,7 +155,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Zmienia priorytet procesu
+        /// Changes a process priority
         /// </summary>
         public bool SetProcessPriority(int processId, ProcessPriorityClass priority)
         {
@@ -172,7 +172,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Zabija proces
+        /// Kills a process
         /// </summary>
         public bool KillProcess(int processId)
         {
@@ -189,7 +189,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Pobiera aktualne zużycie pamięci procesu
+        /// Gets current process memory usage
         /// </summary>
         public (long workingSet, long privateMemory)? GetProcessMemory(int processId)
         {
@@ -205,7 +205,7 @@ namespace process_monitor.Services
         }
 
         /// <summary>
-        /// Sprawdza czy proces istnieje
+        /// Checks whether a process exists
         /// </summary>
         public bool IsProcessRunning(int processId)
         {
